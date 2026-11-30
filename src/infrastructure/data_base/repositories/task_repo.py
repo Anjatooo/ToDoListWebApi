@@ -1,0 +1,82 @@
+from uuid import UUID
+from sqlalchemy import delete, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.entities.task import Task, TaskStatus
+from src.infrastructure.data_base.models import TaskBase
+
+
+class SqlAlchemyTaskRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    def _to_entity(self, orm_task: TaskBase) -> Task:
+        return Task(
+            id=orm_task.id,
+            user_id=orm_task.user_id,
+            category_id=orm_task.category_id,
+            name=orm_task.name,
+            description=orm_task.description,
+            status=orm_task.status,
+        )
+
+    async def add(self, task: Task) -> None:
+        orm_task = TaskBase(
+            id=task.id,
+            user_id=task.user_id,
+            category_id=task.category_id,
+            name=task.name,
+            description=task.description,
+            status=task.status,
+        )
+        self._session.add(orm_task)
+
+    async def get_by_id(self, task_id: UUID) -> Task | None:
+        orm_task = await self._session.get(TaskBase, task_id)
+        return self._to_entity(orm_task) if orm_task else None
+
+    async def get_all_by_user_id(self, user_id: UUID) -> list[Task]:
+        stmt = select(TaskBase).where(TaskBase.user_id == user_id)
+        result = await self._session.scalars(stmt)
+        return [self._to_entity(row) for row in result.all()]
+
+    async def get_by_name(self, user_id: UUID, task_name: str) -> Task | None:
+        stmt = select(TaskBase).where(
+            TaskBase.user_id == user_id,
+            TaskBase.name == task_name,
+        )
+        orm_task = await self._session.scalar(stmt)
+        return self._to_entity(orm_task) if orm_task else None
+
+    async def update(self, update_info: Task) -> Task | None:
+        orm_task = await self._session.get(TaskBase, update_info.id)
+        if not orm_task:
+            return None
+
+        orm_task.category_id = update_info.category_id
+        orm_task.name = update_info.name
+        orm_task.description = update_info.description
+        orm_task.status = update_info.status
+
+        return self._to_entity(orm_task)
+
+    async def search_by_status(self, user_id: UUID, status: TaskStatus) -> list[Task]:
+        stmt = select(TaskBase).where(
+            TaskBase.user_id == user_id,
+            TaskBase.status == status,
+        )
+        result = await self._session.scalars(stmt)
+        return [self._to_entity(row) for row in result.all()]
+
+    async def search_by_category(self, user_id: UUID, category_id: UUID) -> list[Task]:
+        stmt = select(TaskBase).where(
+            TaskBase.user_id == user_id,
+            TaskBase.category_id == category_id,
+        )
+        result = await self._session.scalars(stmt)
+        return [self._to_entity(row) for row in result.all()]
+
+    async def delete(self, task_id: UUID) -> bool:
+        stmt = delete(TaskBase).where(TaskBase.id == task_id)
+        result = await self._session.execute(stmt)
+        return result.rowcount > 0

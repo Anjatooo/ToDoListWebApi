@@ -12,16 +12,16 @@ class SqlAlchemyCategoryRepository:
 
     def _to_entity(self, orm_category: CategoryBase) -> Category:
         return Category(
-            id=orm_category.id,
-            user_id=orm_category.user_id,
-            name=orm_category.name,
+            _id=orm_category.id,
+            uuid_user=orm_category.id_user,
+            name=orm_category.name
         )
 
     async def add(self, category: Category) -> None:
         orm_category = CategoryBase(
-            id=category.id,
-            user_id=category.user_id,
-            name=category.name,
+            id=category._id,
+            user_id=category.uuid_user,
+            name=category.name
         )
         self._session.add(orm_category)
 
@@ -29,14 +29,14 @@ class SqlAlchemyCategoryRepository:
         orm_category = await self._session.get(CategoryBase, category_id)
         return self._to_entity(orm_category) if orm_category else None
 
-    async def get_all_by_user_id(self, user_id: UUID) -> list[Category]:
-        stmt = select(CategoryBase).where(CategoryBase.user_id == user_id)
+    async def get_all_by_user_id(self, uuid_user: UUID) -> list[Category]:
+        stmt = select(CategoryBase).where(CategoryBase.id_user == uuid_user)
         result = await self._session.scalars(stmt)
         return [self._to_entity(row) for row in result.all()]
 
-    async def get_by_name(self, user_id: UUID, category_name: str) -> Category | None:
+    async def get_by_name(self, uuid_user: UUID, category_name: str) -> Category | None:
         stmt = select(CategoryBase).where(
-            CategoryBase.user_id == user_id,
+            CategoryBase.id_user == uuid_user,
             CategoryBase.name == category_name,
         )
         orm_category = await self._session.scalar(stmt)

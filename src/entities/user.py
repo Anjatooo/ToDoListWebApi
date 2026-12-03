@@ -23,7 +23,7 @@ class User(BaseEntity):
         return self._last_name
         
     @last_name.setter
-    def first_name(self, value : str) -> None:
+    def last_name(self, value : str) -> None:
         self._last_name = strategies.check_str(value)
       
     @property

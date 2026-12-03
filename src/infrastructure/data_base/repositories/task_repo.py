@@ -12,9 +12,9 @@ class SqlAlchemyTaskRepository:
 
     def _to_entity(self, orm_task: TaskBase) -> Task:
         return Task(
-            id=orm_task.id,
-            user_id=orm_task.user_id,
-            category_id=orm_task.category_id,
+            _id=orm_task.id,
+            uuid_user=orm_task.id_user,
+            uuid_category=orm_task.id_category,
             name=orm_task.name,
             description=orm_task.description,
             status=orm_task.status,
@@ -22,12 +22,12 @@ class SqlAlchemyTaskRepository:
 
     async def add(self, task: Task) -> None:
         orm_task = TaskBase(
-            id=task.id,
-            user_id=task.user_id,
-            category_id=task.category_id,
+            id=task._id,
+            user_id=task.uuid_user,
+            category_id=task.uuid_category,
             name=task.name,
             description=task.description,
-            status=task.status,
+            status=task._status,
         )
         self._session.add(orm_task)
 
@@ -35,21 +35,21 @@ class SqlAlchemyTaskRepository:
         orm_task = await self._session.get(TaskBase, task_id)
         return self._to_entity(orm_task) if orm_task else None
 
-    async def get_all_by_user_id(self, user_id: UUID) -> list[Task]:
-        stmt = select(TaskBase).where(TaskBase.user_id == user_id)
+    async def get_all_by_user_id(self, uuid_user: UUID) -> list[Task]:
+        stmt = select(TaskBase).where(TaskBase.id_user == uuid_user)
         result = await self._session.scalars(stmt)
         return [self._to_entity(row) for row in result.all()]
 
-    async def get_by_name(self, user_id: UUID, task_name: str) -> Task | None:
+    async def get_by_name(self, uuid_user: UUID, task_name: str) -> Task | None:
         stmt = select(TaskBase).where(
-            TaskBase.user_id == user_id,
+            TaskBase.id_user == uuid_user,
             TaskBase.name == task_name,
         )
         orm_task = await self._session.scalar(stmt)
         return self._to_entity(orm_task) if orm_task else None
 
     async def update(self, update_info: Task) -> Task | None:
-        orm_task = await self._session.get(TaskBase, update_info.id)
+        orm_task = await self._session.get(TaskBase, update_info._id)
         if not orm_task:
             return None
 
@@ -60,18 +60,18 @@ class SqlAlchemyTaskRepository:
 
         return self._to_entity(orm_task)
 
-    async def search_by_status(self, user_id: UUID, status: TaskStatus) -> list[Task]:
+    async def search_by_status(self, uuid_user: UUID, status: TaskStatus) -> list[Task]:
         stmt = select(TaskBase).where(
-            TaskBase.user_id == user_id,
+            TaskBase.id_user == uuid_user,
             TaskBase.status == status,
         )
         result = await self._session.scalars(stmt)
         return [self._to_entity(row) for row in result.all()]
 
-    async def search_by_category(self, user_id: UUID, category_id: UUID) -> list[Task]:
+    async def search_by_category(self, uuid_user: UUID, category_id: UUID) -> list[Task]:
         stmt = select(TaskBase).where(
-            TaskBase.user_id == user_id,
-            TaskBase.category_id == category_id,
+            TaskBase.id_category == uuid_user,
+            TaskBase.id_category == category_id,
         )
         result = await self._session.scalars(stmt)
         return [self._to_entity(row) for row in result.all()]

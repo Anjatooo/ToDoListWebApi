@@ -10,7 +10,7 @@ class SqlAlchemyUserRepository():
 
     def _to_entity(self, orm_user: UserBase) -> User:
         return User(
-            id=orm_user.id,
+            _id=orm_user.id,
             first_name=orm_user.first_name,
             last_name=orm_user.last_name,
             login=orm_user.login,

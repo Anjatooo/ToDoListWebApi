@@ -5,8 +5,6 @@ NIL_UUID = UUID(int=0)
 
 
 def check_str(value : str) -> str:
-        if value is None:
-            raise ValueError(f"There is no value in the variable: {type(value)}")
 
         if not isinstance(value, str):
                raise TypeError(f"Expected str, got {type(value).__name__}")
@@ -17,19 +15,18 @@ def check_str(value : str) -> str:
         
         return value
 
-def check_uuid(value : UUID) -> UUID:
+def check_uuid(value: UUID | None) -> UUID:
 
+    if value is None:
+        raise ValueError("UUID cannot be None")
 
-      if value is None:
-             raise ValueError("UUID cannot be None")
-
-      if not isinstance(value, UUID):
-               raise TypeError(f"Expected UUID, got {type(value).__name__}")
-                           
-      if value == NIL_UUID:
-              raise ValueError(f"UUID cannot be empty or null")
+    if not isinstance(value, UUID):
+        raise TypeError(f"Expected UUID, got {type(value).__name__}")
+                        
+    if value == NIL_UUID:
+        raise ValueError("UUID cannot be empty or null")
                   
-      return value
+    return value
 
         
       

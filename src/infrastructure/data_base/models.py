@@ -13,8 +13,8 @@ class UserBase(Base):
     login: Mapped[str] = mapped_column(String(50), unique=True, index=True)
     password_hash : Mapped[str] = mapped_column(String(255))
 
-    tasks: Mapped[list["TaskBase"]] = relationship(back_populates="user_account", lazy="selectin")
-    catogires: Mapped[list["CategoryBase"]] = relationship(back_populates="user_account", lazy="selectin")
+    tasks: Mapped[list["TaskBase"]] = relationship(back_populates="user", lazy="selectin")
+    categories: Mapped[list["CategoryBase"]] = relationship(back_populates="user", lazy="selectin")
 
 class TaskBase(Base):
     __tablename__ = "task"
@@ -35,5 +35,5 @@ class CategoryBase(Base):
     name : Mapped[str] = mapped_column(String(100))
 
     tasks: Mapped[list["TaskBase"]] = relationship(back_populates="category", lazy="selectin")
-    user: Mapped["UserBase"] = relationship(back_populates="category", lazy="selectin")
+    user: Mapped["UserBase"] = relationship(back_populates="categories", lazy="selectin")
 

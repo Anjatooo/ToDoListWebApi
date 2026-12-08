@@ -19,8 +19,8 @@ class SqlAlchemyCategoryRepository:
 
     async def add(self, category: Category) -> None:
         orm_category = CategoryBase(
-            id=category._id,
-            user_id=category.uuid_user,
+            id=category.id,
+            id_user=category.uuid_user,
             name=category.name
         )
         self._session.add(orm_category)
@@ -43,7 +43,7 @@ class SqlAlchemyCategoryRepository:
         return self._to_entity(orm_category) if orm_category else None
 
     async def update(self, update_info: Category) -> Category | None:
-        orm_category = await self._session.get(CategoryBase, update_info.id)
+        orm_category = await self._session.get(CategoryBase, update_info._id)
         if not orm_category:
             return None
 

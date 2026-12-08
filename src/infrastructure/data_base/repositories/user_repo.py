@@ -19,7 +19,7 @@ class SqlAlchemyUserRepository():
     
     async def add(self, user: User) -> None:
         orm_user = UserBase(
-            id=user._id,
+            id=user.id,
             first_name=user.first_name,
             last_name=user.last_name,
             login=user.login,

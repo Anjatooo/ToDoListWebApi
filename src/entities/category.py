@@ -5,10 +5,10 @@ from uuid import UUID
 
 class Category(BaseEntity):
 
-    def __init__(self, *, name : str, id_user : UUID):
-        super().__init__()
+    def __init__(self, *, _id: UUID | None = None, name : str, uuid_user : UUID):
+        super().__init__(_id=_id)  
         self.name = name
-        self.uuid_user = id_user
+        self.uuid_user = uuid_user
         ##self._list_task : list[UUID] = []
 
     @property

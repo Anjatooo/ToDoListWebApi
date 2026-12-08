@@ -1,8 +1,13 @@
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+import os
+from dotenv import load_dotenv
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
-DATABASE_URL = "postgresql+asyncpg://postgres:admin@127.0.0.1:5433/postgres"
+load_dotenv() 
 
-engine = create_async_engine(DATABASE_URL, echo=True)
-async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+DATABASE_URL = os.getenv("DATABASE_URL") 
+
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL не найден в переменных окружения!")
+
+engine = create_async_engine(DATABASE_URL, echo=False)
+session_factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)

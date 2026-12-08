@@ -1,0 +1,41 @@
+# Виртуальное окружение
+.venv
+venv
+env
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Тесты и документация (не нужны в продакшн-образе)
+tests/
+examples/
+README.md
+
+# Переменные окружения
+.env
+
+# Alembic кэш
+alembic/__pycache__/
+
+# OS файлы
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy[asyncio]
+greenlet
+asyncpg
+alembic
+pydantic
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
+python-multipart
+pytest
+httpx

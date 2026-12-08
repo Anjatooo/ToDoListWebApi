@@ -13,21 +13,21 @@ class SqlAlchemyTaskRepository:
     def _to_entity(self, orm_task: TaskBase) -> Task:
         return Task(
             _id=orm_task.id,
-            uuid_user=orm_task.id_user,
-            uuid_category=orm_task.id_category,
+            id_user=orm_task.id_user,
+            id_category=orm_task.id_category,
             name=orm_task.name,
             description=orm_task.description,
-            status=orm_task.status,
+            status=TaskStatus(orm_task.status)
         )
 
     async def add(self, task: Task) -> None:
         orm_task = TaskBase(
-            id=task._id,
-            user_id=task.uuid_user,
-            category_id=task.uuid_category,
+            id=task.id,
+            id_user=task.uuid_user,
+            id_category=task.uuid_category,
             name=task.name,
             description=task.description,
-            status=task._status,
+            status=task._status.value,
         )
         self._session.add(orm_task)
 
@@ -70,7 +70,7 @@ class SqlAlchemyTaskRepository:
 
     async def search_by_category(self, uuid_user: UUID, category_id: UUID) -> list[Task]:
         stmt = select(TaskBase).where(
-            TaskBase.id_category == uuid_user,
+            TaskBase.id_user == uuid_user,
             TaskBase.id_category == category_id,
         )
         result = await self._session.scalars(stmt)

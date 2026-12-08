@@ -1,10 +1,11 @@
 from src.entities.abstract.base_entity  import BaseEntity
 from src.entities.strategy import strategies
+from uuid import UUID
 
 class User(BaseEntity):
 
-    def __init__(self, *, first_name : str, last_name : str, login : str, password_hash : str):
-        super().__init__()
+    def __init__(self, *, _id: UUID | None = None, first_name : str, last_name : str, login : str, password_hash : str):
+        super().__init__(_id=_id) 
         self.first_name = first_name
         self.last_name = last_name
         self.login = login
@@ -33,6 +34,10 @@ class User(BaseEntity):
     @login.setter
     def login(self, value : str) -> None:
         self._login = strategies.check_str(value)
+
+    @property
+    def password_hash(self) -> str:
+        return self._password_hash
 
 
 

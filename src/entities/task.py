@@ -8,13 +8,14 @@ class TaskStatus(Enum):
     NOT_COMPLETED = 1
 
 class Task(BaseEntity):
-    def __init__(self, *, _id: UUID | None = None, name : str, description : str | None = None, uuid_category : UUID, uuid_user : UUID):
+    def __init__(self, *, _id: UUID | None = None, name : str, description : str | None = None, uuid_category : UUID, uuid_user : UUID,
+                 status: TaskStatus = TaskStatus.NOT_COMPLETED ):
        super().__init__(_id=_id)   
        self.name = name
        self.uuid_category = uuid_category
        self.uuid_user = uuid_user
-       self.description : str | None = description
-       self._status : TaskStatus = TaskStatus.NOT_COMPLETED
+       self._description = description
+       self._status = status 
 
     @property
     def name(self) -> str:

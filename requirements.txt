@@ -10,4 +10,5 @@ passlib[bcrypt]
 python-dotenv
 python-multipart
 pytest
+pytest-asyncio
 httpx

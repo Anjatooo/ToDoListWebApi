@@ -15,8 +15,8 @@ class TaskResponse(BaseModel):
     id: UUID
     name: str
     description: str | None
-    id_category: UUID
-    id_user: UUID
+    uuid_category: UUID
+    uuid_user: UUID
     status: int
     
     class Config:

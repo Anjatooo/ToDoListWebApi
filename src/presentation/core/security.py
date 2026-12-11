@@ -8,6 +8,7 @@ from src.application.interfaces.unit_of_work import AbstractUnitOfWork
 from src.presentation.dependencies import get_uow
 import os
 from dotenv import load_dotenv
+from src.entities.user import User
 
 load_dotenv() 
 
@@ -45,7 +46,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 async def get_current_user(
     token: str = Depends(oauth2_scheme),
     uow: AbstractUnitOfWork = Depends(get_uow)
-) -> dict:
+) -> User:
     """Получает текущего пользователя из токена"""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

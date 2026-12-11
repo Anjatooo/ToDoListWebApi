@@ -13,8 +13,8 @@ class SqlAlchemyTaskRepository:
     def _to_entity(self, orm_task: TaskBase) -> Task:
         return Task(
             _id=orm_task.id,
-            id_user=orm_task.id_user,
-            id_category=orm_task.id_category,
+            uuid_user=orm_task.id_user,
+            uuid_category=orm_task.id_category,
             name=orm_task.name,
             description=orm_task.description,
             status=TaskStatus(orm_task.status)
@@ -53,17 +53,17 @@ class SqlAlchemyTaskRepository:
         if not orm_task:
             return None
 
-        orm_task.category_id = update_info.category_id
+        orm_task.id_category = update_info.uuid_category 
         orm_task.name = update_info.name
         orm_task.description = update_info.description
-        orm_task.status = update_info.status
+        orm_task.status = update_info._status.value
 
         return self._to_entity(orm_task)
 
     async def search_by_status(self, uuid_user: UUID, status: TaskStatus) -> list[Task]:
         stmt = select(TaskBase).where(
             TaskBase.id_user == uuid_user,
-            TaskBase.status == status,
+            TaskBase.status == status.value,
         )
         result = await self._session.scalars(stmt)
         return [self._to_entity(row) for row in result.all()]

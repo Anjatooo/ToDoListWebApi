@@ -119,3 +119,28 @@ async def delete_task(
 
     await uow.tasks.delete(task_id)
     await uow.commit()
+
+@router.patch("/{task_id}/status", response_model=TaskResponse)
+async def change_task_status(
+    task_id: UUID,
+    new_status: int = Query(..., ge=0, le=1, description="0 = не выполнено, 1 = выполнено"),
+    current_user: User = Depends(get_current_user),
+    uow: AbstractUnitOfWork = Depends(get_uow)
+):
+    """Отметить задачу выполненной / вернуть в работу"""
+    task = await uow.tasks.get_by_id(task_id)
+    if not task or task.uuid_user != current_user._id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Задача не найдена"
+        )
+
+    if new_status == TaskStatus.COMPLETED.value:
+        task.task_is_completed()
+    else:
+        task._status = TaskStatus.NOT_COMPLETED
+
+    updated = await uow.tasks.update(task)
+    await uow.commit()
+
+    return updated

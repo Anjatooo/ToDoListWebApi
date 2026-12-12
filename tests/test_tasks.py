@@ -181,3 +181,36 @@ async def test_pagination(client, auth_headers, test_category):
     response = await client.get("/tasks/?skip=0&limit=2", headers=auth_headers)
     assert response.status_code == 200
     assert len(response.json()) <= 2
+
+@pytest.mark.asyncio
+async def test_change_task_status(client, auth_headers, test_category):
+    """Смена статуса задачи через PATCH"""
+    create_resp = await client.post(
+        "/tasks/",
+        json={
+            "name": f"Task_{uuid.uuid4().hex[:6]}",
+            "description": "desc",
+            "id_category": test_category["id"],
+        },
+        headers=auth_headers,
+    )
+    task_id = create_resp.json()["id"]
+    assert create_resp.json()["status"] == 0  
+
+    # Отмечаем выполненной
+    response = await client.patch(
+        f"/tasks/{task_id}/status",
+        params={"new_status": 1},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == 1
+
+
+    response = await client.patch(
+        f"/tasks/{task_id}/status",
+        params={"new_status": 0},
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == 0

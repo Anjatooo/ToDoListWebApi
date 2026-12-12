@@ -4,8 +4,8 @@ from enum import Enum
 from uuid import UUID
 
 class TaskStatus(Enum):
-    COMPLETED = 0
-    NOT_COMPLETED = 1
+    NOT_COMPLETED = 0
+    COMPLETED = 1
 
 class Task(BaseEntity):
     def __init__(self, *, _id: UUID | None = None, name : str, description : str | None = None, uuid_category : UUID, uuid_user : UUID,

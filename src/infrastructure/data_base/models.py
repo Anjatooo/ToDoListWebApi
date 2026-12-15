@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, ForeignKey, String
+from sqlalchemy import create_engine, ForeignKey, String, DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session
 from uuid import UUID
 from datetime import datetime
@@ -33,7 +33,7 @@ class TaskBase(Base):
     description: Mapped[str | None] = mapped_column(String(200), nullable=True)
     status: Mapped[int] = mapped_column(default=0)
     priority: Mapped[int] = mapped_column(default=0)
-    due_date: Mapped[datetime | None] = mapped_column(nullable=True)
+    due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     category: Mapped["CategoryBase"] = relationship(
         back_populates="tasks", lazy="selectin"

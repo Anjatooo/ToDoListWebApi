@@ -261,3 +261,67 @@ async def test_sort_tasks_by_priority(client, auth_headers, test_category):
     assert len(tasks) >= 2
 
     assert tasks[0]["priority"] >= tasks[-1]["priority"]
+
+@pytest.mark.asyncio
+async def test_filter_tasks_by_status_and_category(client, auth_headers, test_category):
+    """Фильтрация задач по статусу и категории одновременно"""
+    # Создаём задачи с разными статусами
+    await client.post(
+        "/tasks/",
+        json={
+            "name": f"Task_{uuid.uuid4().hex[:6]}",
+            "description": "desc",
+            "id_category": test_category["id"],
+            "priority": 1,
+        },
+        headers=auth_headers,
+    )
+    
+    # Создаём вторую задачу в другой категории
+    category2_response = await client.post(
+        "/categories/",
+        json={"name": f"TestCategory_{uuid.uuid4().hex[:6]}"},
+        headers=auth_headers,
+    )
+    category2_id = category2_response.json()["id"]
+    
+    await client.post(
+        "/tasks/",
+        json={
+            "name": f"Task_{uuid.uuid4().hex[:6]}",
+            "description": "desc",
+            "id_category": category2_id,
+            "priority": 2,
+        },
+        headers=auth_headers,
+    )
+    
+    # Фильтруем по статусу и категории одновременно
+    response = await client.get(
+        f"/tasks/?status=0&category_id={test_category['id']}",
+        headers=auth_headers,
+    )
+    assert response.status_code == 200
+    tasks = response.json()
+    
+    # Все задачи должны быть из test_category и со статусом 0
+    for task in tasks:
+        assert task["uuid_category"] == test_category["id"]
+        assert task["status"] == 0
+
+@pytest.mark.asyncio
+async def test_create_task_with_due_date_timezone(client, auth_headers, test_category):
+    """Создание задачи с due_date содержащим timezone (как шлёт реальный клиент)"""
+    response = await client.post(
+        "/tasks/",
+        json={
+            "name": f"Task_{uuid.uuid4().hex[:6]}",
+            "description": "desc",
+            "id_category": test_category["id"],
+            "priority": 1,
+            "due_date": "2026-12-31T23:59:59.000Z",  
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    assert response.json()["due_date"] is not None

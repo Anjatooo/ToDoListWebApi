@@ -39,11 +39,6 @@ class SqlAlchemyTaskRepository:
         orm_task = await self._session.get(TaskBase, task_id)
         return self._to_entity(orm_task) if orm_task else None
 
-    async def get_all_by_user_id(self, uuid_user: UUID) -> list[Task]:
-        stmt = select(TaskBase).where(TaskBase.id_user == uuid_user)
-        result = await self._session.scalars(stmt)
-        return [self._to_entity(row) for row in result.all()]
-
     async def get_by_name(self, uuid_user: UUID, task_name: str) -> Task | None:
         stmt = select(TaskBase).where(
             TaskBase.id_user == uuid_user,
@@ -66,65 +61,26 @@ class SqlAlchemyTaskRepository:
 
         return self._to_entity(orm_task)
 
-    async def search_by_status(self, uuid_user: UUID, status: TaskStatus) -> list[Task]:
-        stmt = select(TaskBase).where(
-            TaskBase.id_user == uuid_user,
-            TaskBase.status == status.value,
-        )
-        result = await self._session.scalars(stmt)
-        return [self._to_entity(row) for row in result.all()]
-
-    async def search_by_category(
-        self, uuid_user: UUID, category_id: UUID
-    ) -> list[Task]:
-        stmt = select(TaskBase).where(
-            TaskBase.id_user == uuid_user,
-            TaskBase.id_category == category_id,
-        )
-        result = await self._session.scalars(stmt)
-        return [self._to_entity(row) for row in result.all()]
-
     async def delete(self, task_id: UUID) -> bool:
         stmt = delete(TaskBase).where(TaskBase.id == task_id)
         result = await self._session.execute(stmt)
         return result.rowcount > 0
 
-    async def get_all_by_user_id(
-        self, uuid_user: UUID, sort_by: str = "priority"
+    async def get_filtered(
+        self,
+        uuid_user: UUID,
+        status: int | None = None,
+        category_id: UUID | None = None,
+        sort_by: str = "priority",
     ) -> list[Task]:
+        """Получить задачи с комбинированной фильтрацией и сортировкой"""
         stmt = select(TaskBase).where(TaskBase.id_user == uuid_user)
 
-        if sort_by == "priority":
-            stmt = stmt.order_by(desc(TaskBase.priority))
-        elif sort_by == "due_date":
-            stmt = stmt.order_by(asc(TaskBase.due_date))
+        if status is not None:
+            stmt = stmt.where(TaskBase.status == status)
 
-        result = await self._session.scalars(stmt)
-        return [self._to_entity(row) for row in result.all()]
-
-    async def search_by_status(
-        self, uuid_user: UUID, status: TaskStatus, sort_by: str = "priority"
-    ) -> list[Task]:
-        stmt = select(TaskBase).where(
-            TaskBase.id_user == uuid_user,
-            TaskBase.status == status.value,
-        )
-
-        if sort_by == "priority":
-            stmt = stmt.order_by(desc(TaskBase.priority))
-        elif sort_by == "due_date":
-            stmt = stmt.order_by(asc(TaskBase.due_date))
-
-        result = await self._session.scalars(stmt)
-        return [self._to_entity(row) for row in result.all()]
-
-    async def search_by_category(
-        self, uuid_user: UUID, category_id: UUID, sort_by: str = "priority"
-    ) -> list[Task]:
-        stmt = select(TaskBase).where(
-            TaskBase.id_user == uuid_user,
-            TaskBase.id_category == category_id,
-        )
+        if category_id is not None:
+            stmt = stmt.where(TaskBase.id_category == category_id)
 
         if sort_by == "priority":
             stmt = stmt.order_by(desc(TaskBase.priority))

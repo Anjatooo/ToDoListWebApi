@@ -6,12 +6,15 @@ import pytest
 async def test_register_success(client):
     """Успешная регистрация"""
     unique_login = f"user_{uuid.uuid4().hex[:8]}"
-    response = await client.post("/auth/register", json={
-        "first_name": "Ivan",
-        "last_name": "Petrov",
-        "login": unique_login,
-        "password": "strongpass123",
-    })
+    response = await client.post(
+        "/auth/register",
+        json={
+            "first_name": "Ivan",
+            "last_name": "Petrov",
+            "login": unique_login,
+            "password": "strongpass123",
+        },
+    )
     assert response.status_code == 201
     assert response.json()["message"] == "Пользователь успешно зарегистрирован"
 
@@ -21,19 +24,25 @@ async def test_register_duplicate_login(client):
     """Регистрация с уже существующим логином"""
     unique_login = f"user_{uuid.uuid4().hex[:8]}"
 
-    await client.post("/auth/register", json={
-        "first_name": "Ivan",
-        "last_name": "Petrov",
-        "login": unique_login,
-        "password": "strongpass123",
-    })
+    await client.post(
+        "/auth/register",
+        json={
+            "first_name": "Ivan",
+            "last_name": "Petrov",
+            "login": unique_login,
+            "password": "strongpass123",
+        },
+    )
 
-    response = await client.post("/auth/register", json={
-        "first_name": "Petr",
-        "last_name": "Ivanov",
-        "login": unique_login,
-        "password": "anotherpass",
-    })
+    response = await client.post(
+        "/auth/register",
+        json={
+            "first_name": "Petr",
+            "last_name": "Ivanov",
+            "login": unique_login,
+            "password": "anotherpass",
+        },
+    )
     assert response.status_code == 400
 
 
@@ -42,12 +51,15 @@ async def test_login_success(client):
     """Успешный логин"""
     unique_login = f"user_{uuid.uuid4().hex[:8]}"
 
-    await client.post("/auth/register", json={
-        "first_name": "Ivan",
-        "last_name": "Petrov",
-        "login": unique_login,
-        "password": "strongpass123",
-    })
+    await client.post(
+        "/auth/register",
+        json={
+            "first_name": "Ivan",
+            "last_name": "Petrov",
+            "login": unique_login,
+            "password": "strongpass123",
+        },
+    )
 
     response = await client.post(
         "/auth/login",
@@ -64,12 +76,15 @@ async def test_login_wrong_password(client):
     """Логин с неверным паролем"""
     unique_login = f"user_{uuid.uuid4().hex[:8]}"
 
-    await client.post("/auth/register", json={
-        "first_name": "Ivan",
-        "last_name": "Petrov",
-        "login": unique_login,
-        "password": "strongpass123",
-    })
+    await client.post(
+        "/auth/register",
+        json={
+            "first_name": "Ivan",
+            "last_name": "Petrov",
+            "login": unique_login,
+            "password": "strongpass123",
+        },
+    )
 
     response = await client.post(
         "/auth/login",
@@ -114,19 +129,23 @@ async def test_change_password(client, auth_headers):
     # (для этого нужно сохранить логин в auth_headers, но в текущей реализации это сложно)
     # Поэтому просто проверяем, что эндпоинт работает
 
+
 @pytest.mark.asyncio
 async def test_refresh_token(client):
     """Обновление токена"""
     unique_login = f"user_{uuid.uuid4().hex[:8]}"
-    
+
     # Регистрируемся
-    await client.post("/auth/register", json={
-        "first_name": "Test",
-        "last_name": "User",
-        "login": unique_login,
-        "password": "testpass123",
-    })
-    
+    await client.post(
+        "/auth/register",
+        json={
+            "first_name": "Test",
+            "last_name": "User",
+            "login": unique_login,
+            "password": "testpass123",
+        },
+    )
+
     # Логинимся
     login_response = await client.post(
         "/auth/login",
@@ -134,7 +153,7 @@ async def test_refresh_token(client):
     )
     assert login_response.status_code == 200
     refresh_token = login_response.json()["refresh_token"]
-    
+
     # Обновляем токен
     refresh_response = await client.post(
         "/auth/refresh",

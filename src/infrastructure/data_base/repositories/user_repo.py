@@ -1,10 +1,11 @@
 from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.entities.user import User
-from src.infrastructure.data_base.models import UserBase 
+from src.infrastructure.data_base.models import UserBase
 from uuid import UUID
 
-class SqlAlchemyUserRepository():
+
+class SqlAlchemyUserRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
@@ -16,7 +17,7 @@ class SqlAlchemyUserRepository():
             login=orm_user.login,
             password_hash=orm_user.password_hash,
         )
-    
+
     async def add(self, user: User) -> None:
         orm_user = UserBase(
             id=user.id,
@@ -27,22 +28,21 @@ class SqlAlchemyUserRepository():
         )
         self._session.add(orm_user)
 
-
-    async def get_by_id(self, user_id: UUID) -> User | None: 
+    async def get_by_id(self, user_id: UUID) -> User | None:
         orm_user = await self._session.get(UserBase, user_id)
         return self._to_entity(orm_user) if orm_user else None
 
     async def get_all(self) -> list[User]:
         stmt = select(UserBase)
-        result  = await self._session.scalars(stmt)
+        result = await self._session.scalars(stmt)
         return [self._to_entity(row) for row in result.all()]
-    
-    async def get_by_login(self, user_login: str) -> User | None: 
+
+    async def get_by_login(self, user_login: str) -> User | None:
         stmt = select(UserBase).where(UserBase.login == user_login)
         orm_user = await self._session.scalar(stmt)
         return self._to_entity(orm_user) if orm_user else None
-    
-    async def update(self, update_info : User) -> User | None: 
+
+    async def update(self, update_info: User) -> User | None:
         orm_user = await self._session.get(UserBase, update_info._id)
         if not orm_user:
             return None
@@ -53,8 +53,8 @@ class SqlAlchemyUserRepository():
         orm_user.password_hash = update_info._password_hash
 
         return self._to_entity(orm_user)
-    
-    async def delete(self, user_id: UUID) -> bool: 
+
+    async def delete(self, user_id: UUID) -> bool:
         stmt = delete(UserBase).where(UserBase.id == user_id)
         result = await self._session.execute(stmt)
 

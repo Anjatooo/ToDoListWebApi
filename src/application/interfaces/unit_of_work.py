@@ -1,5 +1,9 @@
 from typing import Protocol, Self
-from src.application.interfaces.repository import AbstractionUserRepository, AbstractionTaskRepository, AbstractionCategoryRepository
+from src.application.interfaces.repository import (
+    AbstractionUserRepository,
+    AbstractionTaskRepository,
+    AbstractionCategoryRepository,
+)
 
 
 class AbstractUnitOfWork(Protocol):

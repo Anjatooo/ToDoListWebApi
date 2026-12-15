@@ -135,7 +135,6 @@ async def test_filter_tasks_by_status(client, auth_headers, test_category):
         headers=auth_headers,
     )
 
-
     response = await client.get("/tasks/?status=0", headers=auth_headers)
     assert response.status_code == 200
     for task in response.json():
@@ -182,6 +181,7 @@ async def test_pagination(client, auth_headers, test_category):
     assert response.status_code == 200
     assert len(response.json()) <= 2
 
+
 @pytest.mark.asyncio
 async def test_change_task_status(client, auth_headers, test_category):
     """Смена статуса задачи через PATCH"""
@@ -195,9 +195,8 @@ async def test_change_task_status(client, auth_headers, test_category):
         headers=auth_headers,
     )
     task_id = create_resp.json()["id"]
-    assert create_resp.json()["status"] == 0  
+    assert create_resp.json()["status"] == 0
 
-    # Отмечаем выполненной
     response = await client.patch(
         f"/tasks/{task_id}/status",
         params={"new_status": 1},
@@ -206,7 +205,6 @@ async def test_change_task_status(client, auth_headers, test_category):
     assert response.status_code == 200
     assert response.json()["status"] == 1
 
-
     response = await client.patch(
         f"/tasks/{task_id}/status",
         params={"new_status": 0},
@@ -214,3 +212,52 @@ async def test_change_task_status(client, auth_headers, test_category):
     )
     assert response.status_code == 200
     assert response.json()["status"] == 0
+
+
+@pytest.mark.asyncio
+async def test_create_task_with_priority(client, auth_headers, test_category):
+    """Создание задачи с приоритетом"""
+    response = await client.post(
+        "/tasks/",
+        json={
+            "name": f"Task_{uuid.uuid4().hex[:6]}",
+            "description": "desc",
+            "id_category": test_category["id"],
+            "priority": 2,
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    assert response.json()["priority"] == 2
+
+
+@pytest.mark.asyncio
+async def test_sort_tasks_by_priority(client, auth_headers, test_category):
+    """Сортировка задач по приоритету"""
+    await client.post(
+        "/tasks/",
+        json={
+            "name": "LowPriority",
+            "description": "desc",
+            "id_category": test_category["id"],
+            "priority": 0,
+        },
+        headers=auth_headers,
+    )
+    await client.post(
+        "/tasks/",
+        json={
+            "name": "HighPriority",
+            "description": "desc",
+            "id_category": test_category["id"],
+            "priority": 2,
+        },
+        headers=auth_headers,
+    )
+
+    response = await client.get("/tasks/?sort_by=priority", headers=auth_headers)
+    assert response.status_code == 200
+    tasks = response.json()
+    assert len(tasks) >= 2
+
+    assert tasks[0]["priority"] >= tasks[-1]["priority"]

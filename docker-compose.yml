@@ -30,6 +30,8 @@ services:
 
   app:
     build: .
+    environment:
+    - REDIS_URL=redis://redis:6379/0
     container_name: todo_app
     restart: always
     ports:

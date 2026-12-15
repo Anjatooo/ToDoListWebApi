@@ -12,16 +12,12 @@ class SqlAlchemyCategoryRepository:
 
     def _to_entity(self, orm_category: CategoryBase) -> Category:
         return Category(
-            _id=orm_category.id,
-            uuid_user=orm_category.id_user,
-            name=orm_category.name
+            _id=orm_category.id, uuid_user=orm_category.id_user, name=orm_category.name
         )
 
     async def add(self, category: Category) -> None:
         orm_category = CategoryBase(
-            id=category.id,
-            id_user=category.uuid_user,
-            name=category.name
+            id=category.id, id_user=category.uuid_user, name=category.name
         )
         self._session.add(orm_category)
 

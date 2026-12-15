@@ -18,7 +18,9 @@ class SqlAlchemyUnitOfWork:
         self.categories = SqlAlchemyCategoryRepository(self._session)
         return self
 
-    async def __aexit__(self, exc_type: type[BaseException] | None, *args: object) -> None:
+    async def __aexit__(
+        self, exc_type: type[BaseException] | None, *args: object
+    ) -> None:
         if exc_type is not None:
             await self.rollback()
         await self._session.close()

@@ -10,9 +10,9 @@ import os
 from dotenv import load_dotenv
 from src.entities.user import User
 
-load_dotenv() 
+load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY") 
+SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
@@ -44,8 +44,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
-    uow: AbstractUnitOfWork = Depends(get_uow)
+    token: str = Depends(oauth2_scheme), uow: AbstractUnitOfWork = Depends(get_uow)
 ) -> User:
     """Получает текущего пользователя из токена"""
     credentials_exception = HTTPException(
@@ -60,7 +59,7 @@ async def get_current_user(
             raise credentials_exception
     except JWTError:
         raise credentials_exception
-    
+
     user = await uow.users.get_by_id(user_id)
     if user is None:
         raise credentials_exception

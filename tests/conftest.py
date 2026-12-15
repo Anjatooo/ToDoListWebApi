@@ -35,6 +35,7 @@ async def test_session_factory():
 @pytest.fixture
 def override_uow(test_session_factory):
     """Переопределяем get_uow на тестовый SqlAlchemyUnitOfWork"""
+
     async def _get_test_uow():
         async with SqlAlchemyUnitOfWork(test_session_factory) as uow:
             yield uow
@@ -58,12 +59,15 @@ async def auth_headers(client):
     unique_login = f"testuser_{uuid.uuid4().hex[:8]}"
 
     # Регистрация
-    await client.post("/auth/register", json={
-        "first_name": "Test",
-        "last_name": "User",
-        "login": unique_login,
-        "password": "testpass123",
-    })
+    await client.post(
+        "/auth/register",
+        json={
+            "first_name": "Test",
+            "last_name": "User",
+            "login": unique_login,
+            "password": "testpass123",
+        },
+    )
 
     # Логин (OAuth2PasswordRequestForm принимает form-data)
     login_response = await client.post(

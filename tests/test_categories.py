@@ -22,7 +22,9 @@ async def test_create_duplicate_category(client, auth_headers):
     name = f"Unique_{uuid.uuid4().hex[:6]}"
 
     await client.post("/categories/", json={"name": name}, headers=auth_headers)
-    response = await client.post("/categories/", json={"name": name}, headers=auth_headers)
+    response = await client.post(
+        "/categories/", json={"name": name}, headers=auth_headers
+    )
 
     assert response.status_code == 400
 
@@ -66,7 +68,7 @@ async def test_delete_category(client, auth_headers, test_category):
     category_id = test_category["id"]
     response = await client.delete(f"/categories/{category_id}", headers=auth_headers)
     assert response.status_code == 204
-    
+
     get_response = await client.get(f"/categories/{category_id}", headers=auth_headers)
     assert get_response.status_code == 404
 

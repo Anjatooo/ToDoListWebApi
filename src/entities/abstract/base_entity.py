@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from abc import ABC
 from uuid import UUID, uuid4
 
+
 @dataclass
 class BaseEntity(ABC):
     _id: UUID = field(default=None, kw_only=True)

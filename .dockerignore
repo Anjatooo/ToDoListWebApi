@@ -25,7 +25,7 @@ Dockerfile
 docker-compose.yml
 .dockerignore
 
-# Тесты и документация (не нужны в продакшн-образе)
+# Тесты и документация 
 tests/
 examples/
 README.md

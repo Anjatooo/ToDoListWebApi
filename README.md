@@ -115,11 +115,13 @@ ToDoListWebApi/
 │   │   ├── category.py        # Сущность Category
 │   │   ├── task.py            # Сущность Task
 │   │   ├── user.py            # Сущность User
-│   │   └── strategy.py        # Стратегии валидации
+│   │   └── strategy/          # Стратегии валидации
+│   │       └── strategies.py
 │   ├── infrastructure/        # Инфраструктурный слой
 │   │   ├── cache/             # Кэширование
 │   │   │   └── redis_cache.py # Redis клиент
 │   │   └── data_base/         # Работа с БД
+│   │       ├── data_base.py   # Конфигурация подключения к БД
 │   │       ├── models.py      # SQLAlchemy модели
 │   │       ├── repositories/  # Реализации репозиториев
 │   │       └── unit_of_work.py # SqlAlchemyUnitOfWork
@@ -134,7 +136,8 @@ ToDoListWebApi/
 │   │   └── schemas/           # Pydantic схемы
 │   │       ├── auth.py
 │   │       ├── category.py
-│   │       └── task.py
+│   │       |── task.py
+│   │       └── user.py
 │   └── main.py                # Точка входа приложения
 ├── tests/                      # Unit тесты
 │   ├── conftest.py            # Фикстуры pytest
@@ -232,6 +235,13 @@ docker-compose down -v
 ## API документация
 
 ### Авторизация и аутентификация
+
+#### Выход из системы
+
+```http
+POST /auth/logout
+```
+Ответ: 200 OK
 
 #### Регистрация пользователя
 
@@ -725,6 +735,21 @@ RUN chmod +x /entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]
 ```
+### dockerignore
+
+Файл исключает ненужные файлы из контекста сборки Docker (ускоряет сборку и уменьшает размер образа):
+
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+.env
+*.egg-info/
+.git/
+.gitignore
+README.md
+test_results.txt
 
 ### entrypoint.sh
 
